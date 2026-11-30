@@ -251,9 +251,12 @@ img, svg { max-width: 100%; display: block; }
 /* ---------- Hero ---------- */
 .hero {
   position: relative;
-  background: linear-gradient(168deg, var(--sea-soft) 0%, var(--sea) 42%, var(--sea-deep) 100%);
+  /* Varmt ljus vid horisonten (överst i listan) gör att silhuetten syns tydligt. */
+  background:
+    linear-gradient(to top, rgba(224, 162, 74, 0.3) 30px, rgba(224, 162, 74, 0.1) 130px, rgba(224, 162, 74, 0) 260px),
+    linear-gradient(168deg, var(--sea-soft) 0%, var(--sea) 55%, #0a3d39 100%);
   color: var(--ground);
-  padding-block: 64px 156px;
+  padding-block: 64px 190px;
   overflow: hidden;
 }
 .hero-inner { position: relative; z-index: 2; max-width: 760px; }
@@ -334,7 +337,10 @@ img, svg { max-width: 100%; display: block; }
   right: 0;
   bottom: -1px;
   z-index: 1;
-  line-height: 0;
+  height: 160px;
+  /* Silhuetten behåller sina proportioner: mitten visas på smala skärmar,
+     och bilden upprepas på skärmar bredare än 1440px. */
+  background: url("/assets/images/horizon.svg?v=1") repeat-x center bottom / auto 100%;
 }
 
 /* ---------- USP ---------- */
@@ -742,7 +748,7 @@ img, svg { max-width: 100%; display: block; }
     box-shadow: 0 6px 18px rgba(224, 162, 74, 0.35);
   }
   .header-call-num { display: inline; }
-  .hero { padding-block: 96px 180px; }
+  .hero { padding-block: 96px 210px; }
   .usp { padding-block: 12px 64px; }
   .usp-grid { grid-template-columns: repeat(4, 1fr); }
   .review-grid { grid-template-columns: repeat(3, 1fr); }
