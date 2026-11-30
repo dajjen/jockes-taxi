@@ -14,7 +14,15 @@
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("huvudmeny");
   if (toggle && nav) {
+    // Knappens text följer menyns läge. Engelska sidorna har lang="en".
+    var en = document.documentElement.lang === "en";
+    var setLabel = function (open) {
+      toggle.setAttribute("aria-label", open ? (en ? "Close menu" : "Stäng meny") : (en ? "Open menu" : "Öppna meny"));
+    };
     if (typeof nav.showPopover === "function") {
+      nav.addEventListener("toggle", function (e) {
+        setLabel(e.newState === "open");
+      });
       var stang = function () {
         if (nav.matches(":popover-open")) nav.hidePopover();
       };
@@ -30,6 +38,7 @@
       var setOpen = function (open) {
         nav.classList.toggle("is-open", open);
         toggle.setAttribute("aria-expanded", String(open));
+        setLabel(open);
       };
       setOpen(false);
       toggle.addEventListener("click", function () {
