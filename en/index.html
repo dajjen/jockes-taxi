@@ -40,7 +40,7 @@
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="stylesheet" href="/styles.css?v=20261126c" />
+<link rel="stylesheet" href="/styles.css?v=20261130" />
 <link rel="stylesheet" href="/components/logo/logo.css?v=20260916" />
 
 <!-- Structured data for local SEO. Same business (@id) as on the Swedish start page. -->
@@ -123,13 +123,14 @@
 
     <nav class="nav" id="huvudmeny" aria-label="Main menu">
       <a href="#areas">Where we drive</a>
+      <a href="/en/faq/">FAQ</a>
       <a href="#contact">Contact</a>
       <a href="/" hreflang="sv" lang="sv">Svenska</a>
     </nav>
 
     <a class="btn btn-call header-call" href="tel:+46722108050">
       <span class="btn-call-ico" aria-hidden="true">📞</span>
-      <span>Call&nbsp;+46&nbsp;722&nbsp;10&nbsp;80&nbsp;50</span>
+      <span>Call<span class="header-call-num">&nbsp;+46&nbsp;722&nbsp;10&nbsp;80&nbsp;50</span></span>
     </a>
   </div>
 </header>
@@ -138,7 +139,8 @@
 
   <!-- ================= HERO ================= -->
   <section class="hero" aria-labelledby="hero-rubrik">
-    <div class="wrap hero-inner">
+    <div class="wrap hero-inner hero-inner--photo">
+      <div class="hero-text">
       <p class="eyebrow">Taxi · All of Gotland · 24/7</p>
       <h1 id="hero-rubrik">Gotland's best taxi.</h1>
       <p class="hero-lead">
@@ -155,6 +157,14 @@
         <a class="btn btn-ghost btn-lg" href="sms:+46722108050">Book by text message</a>
       </div>
       <p class="hero-note">Open right now — we answer 24 hours a day, every day.</p>
+      </div>
+      <figure class="hero-photo">
+        <img src="/assets/images/bil/jockes-taxi-1200.webp"
+             srcset="/assets/images/bil/jockes-taxi-640.webp 640w, /assets/images/bil/jockes-taxi-1200.webp 1200w"
+             sizes="(min-width: 1024px) 460px, (min-width: 600px) 560px, calc(100vw - 40px)"
+             width="1200" height="630" fetchpriority="high" decoding="async"
+             alt="The white Jockes Taxi car with the logo on the door" />
+      </figure>
     </div>
 
     <!-- Sea-stack silhouette: Gotland's limestone pillars on the horizon -->
@@ -210,6 +220,11 @@
         to and from Visby Airport and the ferry terminal in Visby. Can't find your village on
         the map? Call anyway — we cover all of Gotland, day and night.
       </p>
+
+      <div class="area-links">
+        <a class="btn btn-outline" href="/en/taxi-visby/">Taxi in Visby <span aria-hidden="true">→</span></a>
+        <a class="btn btn-outline" href="/en/taxi-faro/">Taxi on Fårö &amp; in Fårösund <span aria-hidden="true">→</span></a>
+      </div>
 
       <figure class="map-figure">
     <svg class="gotland-map" viewBox="9393.8 -58059.8 1356.9 1214.3" role="img" aria-labelledby="karta-titel karta-desc">
@@ -293,6 +308,9 @@
     </div>
     <nav class="footer-nav" aria-label="Footer">
       <a href="#areas">Where we drive</a>
+      <a href="/en/taxi-visby/">Taxi Visby</a>
+      <a href="/en/taxi-faro/">Taxi Fårö</a>
+      <a href="/en/faq/">FAQ</a>
       <a href="#contact">Contact</a>
       <a href="/" hreflang="sv" lang="sv">Svenska</a>
       <a href="#top">Back to top ↑</a>
@@ -303,6 +321,6 @@
   </div>
 </footer>
 
-<script src="/main.js?v=20261126c" defer></script>
+<script src="/main.js?v=20261130" defer></script>
 </body>
 </html>

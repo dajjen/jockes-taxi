@@ -173,7 +173,7 @@ img, svg { max-width: 100%; display: block; }
 .header-inner {
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 10px;
   min-height: 64px;
 }
 /* Loggan (.brand) stylas i components/logo/logo.css */
@@ -202,7 +202,18 @@ img, svg { max-width: 100%; display: block; }
 }
 .nav a:last-child { border-bottom: none; }
 .nav a:hover { color: var(--sea); }
-.header-call { display: none; }
+/* Ring-knappen syns alltid i headern. På mobil i kompakt form ("Ring"),
+   numret visas från 860px där det finns plats. */
+.header-call {
+  min-height: 44px;
+  padding: 9px 16px;
+  font-size: 0.98rem;
+  box-shadow: none;
+}
+.header-call-num { display: none; }
+@media (max-width: 379px) {
+  .site-header .brand__img { height: 52px; }
+}
 
 /* Hamburgar-knapp (endast mobil) */
 .nav-toggle {
@@ -294,6 +305,15 @@ img, svg { max-width: 100%; display: block; }
   0%   { box-shadow: 0 0 0 0 rgba(111, 220, 154, 0.55); }
   70%  { box-shadow: 0 0 0 9px rgba(111, 220, 154, 0); }
   100% { box-shadow: 0 0 0 0 rgba(111, 220, 154, 0); }
+}
+/* Foto på bilen (startsidan): under texten på mobil, till höger från 1024px. */
+.hero-photo { margin: 30px 0 0; max-width: 560px; }
+.hero-photo img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-sea);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.3);
 }
 .hero-horizon {
   position: absolute;
@@ -460,6 +480,8 @@ img, svg { max-width: 100%; display: block; }
 }
 .review-form-title { font-size: 1.5rem; color: var(--sea); margin-bottom: 8px; }
 .review-form-lead { color: var(--muted); margin-bottom: 22px; max-width: 60ch; }
+.review-form-lead a { color: var(--sea); font-weight: 600; }
+.form-note { color: var(--muted); font-size: 0.92rem; max-width: 60ch; }
 .review-form {
   display: grid;
   grid-template-columns: 1fr;
@@ -517,6 +539,7 @@ img, svg { max-width: 100%; display: block; }
 }
 .form-status.ok { background: #e4f4ea; color: #14533a; border: 1px solid #b9e0c8; }
 .form-status.err { background: #fbe7e0; color: #8a2f16; border: 1px solid #f0c4b4; }
+.form-status { margin-bottom: 18px; scroll-margin-top: 96px; }
 
 /* ---------- Kontakt ---------- */
 .contact {
@@ -651,8 +674,23 @@ img, svg { max-width: 100%; display: block; }
   font-family: var(--font-mono);
   font-size: 0.76rem;
   letter-spacing: 0.03em;
-  color: rgba(241, 236, 225, 0.5);
+  color: rgba(241, 236, 225, 0.7);
 }
+
+/* ---------- 404-sidan ---------- */
+.nf {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 40px 20px;
+  background: linear-gradient(168deg, var(--sea-soft) 0%, var(--sea) 45%, var(--sea-deep) 100%);
+  color: var(--ground);
+}
+.nf-inner { max-width: 520px; }
+.nf h1 { color: #fff; font-size: clamp(2.4rem, 10vw, 3.6rem); margin-bottom: 16px; }
+.nf p { color: rgba(241, 236, 225, 0.88); font-size: 1.1rem; margin-bottom: 28px; }
 
 /* ============================================================================
    RESPONSIVT — uppåt från mobil
@@ -684,7 +722,13 @@ img, svg { max-width: 100%; display: block; }
     border-bottom: 2px solid transparent;
   }
   .nav a:hover { border-bottom-color: var(--sand); color: var(--text); }
-  .header-call { display: inline-flex; }
+  .header-inner { gap: 16px; }
+  .header-call {
+    padding: 13px 22px;
+    font-size: 1rem;
+    box-shadow: 0 6px 18px rgba(224, 162, 74, 0.35);
+  }
+  .header-call-num { display: inline; }
   .hero { padding-block: 96px 180px; }
   .usp { padding-block: 12px 64px; }
   .usp-grid { grid-template-columns: repeat(4, 1fr); }
@@ -700,6 +744,14 @@ img, svg { max-width: 100%; display: block; }
 @media (min-width: 1024px) {
   .nav { gap: 26px; }
   .nav a { font-size: 0.96rem; }
+  .hero-inner--photo {
+    max-width: var(--wrap);
+    display: grid;
+    grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+    gap: 48px;
+    align-items: center;
+  }
+  .hero-inner--photo .hero-photo { margin: 0; max-width: none; }
   .areas, .reviews { padding-block: 88px; }
   .contact { padding-block: 92px; }
 }

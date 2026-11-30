@@ -43,10 +43,11 @@ test("hreflang pekar åt båda håll och är identisk på sv och en", () => {
 });
 
 test("språkväxlare finns i meny och sidfot på alla sidor", () => {
-  for (const [namn, doc] of [["startsidan", sv], ["FAQ", faq]]) {
+  // Varje svensk sida länkar till sin egen engelska motsvarighet.
+  for (const [namn, doc, mal] of [["startsidan", sv, "/en/"], ["FAQ", faq, "/en/faq/"]]) {
     for (const nav of ["nav#huvudmeny", "nav.footer-nav"]) {
-      const a = doc.querySelector(`${nav} a[href="/en/"]`);
-      assert.ok(a, `${namn}: ${nav} saknar länk till /en/`);
+      const a = doc.querySelector(`${nav} a[href="${mal}"]`);
+      assert.ok(a, `${namn}: ${nav} saknar länk till ${mal}`);
       assert.equal(a.getAttribute("hreflang"), "en");
       assert.equal(a.getAttribute("lang"), "en");
     }

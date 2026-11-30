@@ -39,7 +39,7 @@
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="stylesheet" href="/styles.css?v=20261126c" />
+<link rel="stylesheet" href="/styles.css?v=20261130" />
 <link rel="stylesheet" href="/components/logo/logo.css?v=20260916" />
 
 <!-- Strukturerad data för lokal SEO (Google lokala resultat) -->
@@ -141,7 +141,7 @@
 
     <a class="btn btn-call header-call" href="tel:+46722108050">
       <span class="btn-call-ico" aria-hidden="true">📞</span>
-      <span>Ring&nbsp;0722-10&nbsp;80&nbsp;50</span>
+      <span>Ring<span class="header-call-num">&nbsp;0722-10&nbsp;80&nbsp;50</span></span>
     </a>
   </div>
 </header>
@@ -150,7 +150,8 @@
 
   <!-- ================= HERO ================= -->
   <section class="hero" aria-labelledby="hero-rubrik">
-    <div class="wrap hero-inner">
+    <div class="wrap hero-inner hero-inner--photo">
+      <div class="hero-text">
       <p class="eyebrow">Taxi · Hela Gotland · Dygnet runt</p>
       <h1 id="hero-rubrik">Gotlands bästa taxi.</h1>
       <p class="hero-lead">
@@ -167,6 +168,14 @@
         <a class="btn btn-ghost btn-lg" href="sms:+46722108050">Boka via SMS</a>
       </div>
       <p class="hero-note">Öppet just nu — vi svarar dygnet runt, alla dagar.</p>
+      </div>
+      <figure class="hero-photo">
+        <img src="/assets/images/bil/jockes-taxi-1200.webp"
+             srcset="/assets/images/bil/jockes-taxi-640.webp 640w, /assets/images/bil/jockes-taxi-1200.webp 1200w"
+             sizes="(min-width: 1024px) 460px, (min-width: 600px) 560px, calc(100vw - 40px)"
+             width="1200" height="630" fetchpriority="high" decoding="async"
+             alt="Jockes Taxis vita taxibil med loggan och telefonnumret 0722-10 80 50 på dörren" />
+      </figure>
     </div>
 
     <!-- Rauk-silhuett: Gotlands kalkstenspelare vid horisonten -->
@@ -219,7 +228,7 @@
       <p class="section-lead">
         Vi kör taxi i Visby, Tofta, Hemse, Slite, Fårösund, Fårö, Klintehamn och överallt
         däremellan på Gotland — både korta resor i stan och långa turer över ön. Hittar du
-        inte din ort på kartan? Ring ändå, vi kör i hela Gotland dygnet runt.
+        inte din ort på kartan? Ring ändå, vi kör på hela Gotland dygnet runt.
       </p>
 
       <div class="area-links">
@@ -263,7 +272,7 @@
   <!-- Endast riktiga kundomdömen här — lägg aldrig in påhittade exempel. -->
   <section class="reviews" id="omdomen" aria-labelledby="omdomen-rubrik">
     <div class="wrap">
-      <p class="eyebrow">Omdömen</p>
+      <p class="eyebrow eyebrow-dark">Omdömen</p>
       <h2 id="omdomen-rubrik" class="section-title">Vad kunderna säger</h2>
       <div class="review-grid">
         <figure class="review-card">
@@ -280,6 +289,7 @@
         <h3 class="review-form-title">Lämna din recension</h3>
         <p class="review-form-lead">
           Har du åkt med Jockes Taxi? Berätta hur resan var — det hjälper andra på ön att hitta rätt.
+          Du kan också <a href="https://share.google/hJLHnXjaQm9jTibKN" rel="noopener">lämna ett omdöme på Google</a>.
         </p>
 
         <div id="form-status" class="form-status" role="status" aria-live="polite" hidden></div>
@@ -317,6 +327,10 @@
             <label for="f-webbplats">Lämna detta fält tomt</label>
             <input type="text" id="f-webbplats" name="webbplats" tabindex="-1" autocomplete="off" />
           </div>
+          <p class="form-note field-full">
+            Recensionen kan publiceras här på sidan med ditt namn och din ort.
+            E-postadressen publiceras aldrig — den använder vi bara om vi behöver svara dig.
+          </p>
           <div class="field field-full">
             <button type="submit" class="btn btn-call btn-lg">Skicka recension</button>
           </div>
@@ -347,12 +361,10 @@
           <span class="contact-label">SMS</span>
           <a href="sms:+46722108050">0722-10 80 50</a>
         </li>
-        <!-- FYLL-I-EPOST -->
         <li>
           <span class="contact-label">E-post</span>
           <a href="mailto:info@jockestaxi.se">info@jockestaxi.se</a>
         </li>
-        <!-- FYLL-I-FACEBOOK -->
         <li>
           <span class="contact-label">Facebook</span>
           <a href="https://www.facebook.com/profile.php?id=61591671089983" rel="noopener" target="_blank">Följ oss på Facebook</a>
@@ -377,6 +389,8 @@
     </div>
     <nav class="footer-nav" aria-label="Sidfot">
       <a href="#omraden">Vart vi kör</a>
+      <a href="/taxi-visby/">Taxi Visby</a>
+      <a href="/taxi-faro/">Taxi Fårö</a>
       <a href="#omdomen">Omdömen</a>
       <a href="/faq/">Vanliga frågor</a>
       <a href="#kontakt">Kontakt</a>
@@ -389,6 +403,6 @@
   </div>
 </footer>
 
-<script src="/main.js?v=20261126c" defer></script>
+<script src="/main.js?v=20261130" defer></script>
 </body>
 </html>

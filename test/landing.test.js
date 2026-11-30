@@ -38,7 +38,10 @@ for (const { slug, ort, platser } of SIDOR) {
     assert.match(desc, ort);
     assert.equal(doc.querySelector('link[rel="canonical"]')?.getAttribute("href"), url);
     assert.equal(doc.querySelector('meta[property="og:url"]')?.getAttribute("content"), url);
-    assert.equal(doc.querySelectorAll('link[hreflang]').length, 0, "sidan finns bara på svenska");
+    const hreflang = Object.fromEntries(
+      doc.querySelectorAll('link[rel="alternate"][hreflang]').map((l) => [l.getAttribute("hreflang"), l.getAttribute("href")])
+    );
+    assert.deepEqual(hreflang, { sv: url, en: `https://www.jockestaxi.se/en/${slug}/`, "x-default": url });
   });
 
   test(`${slug}: exakt en h1 som nämner orten, och ring-/sms-CTA`, () => {

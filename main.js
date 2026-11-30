@@ -50,10 +50,9 @@
   }
 
   // Visa kvitto/felmeddelande efter att recensionsformuläret skickats.
-  // send-review.php skickar tillbaka besökaren med ?tack=1 eller ?fel=<orsak>.
+  // send-review.php svarar med en redirect till ?tack=1 eller ?fel=<orsak>.
   var status = document.getElementById("form-status");
   if (status) {
-    var params = new URLSearchParams(window.location.search);
     var fel = {
       validering: "Fyll i namn, betyg och recensionstext (högst 1 500 tecken) så skickar vi den.",
       epost: "E-postadressen ser inte giltig ut — kontrollera den eller lämna fältet tomt.",
@@ -62,20 +61,52 @@
       mangd: "Vi har fått många recensioner på kort tid. Försök gärna igen lite senare.",
       metod: "Något gick fel. Försök igen."
     };
+    var visa = function (typ, text) {
+      status.textContent = text;
+      status.classList.remove("ok", "err");
+      status.classList.add(typ);
+      status.hidden = false;
+    };
+    // Visar svaret som står i ?tack / ?fel. Returnerar "ok", "err" eller null (inget svar).
+    var visaSvar = function (params) {
+      if (params.has("tack")) {
+        visa("ok", "Tack för din recension! Vi har tagit emot den.");
+        return "ok";
+      }
+      if (params.has("fel")) {
+        visa("err", fel[params.get("fel")] || "Något gick fel. Försök igen.");
+        return "err";
+      }
+      return null;
+    };
 
-    if (params.has("tack")) {
-      status.textContent = "Tack för din recension! Vi har tagit emot den.";
-      status.classList.add("ok");
-      status.hidden = false;
-    } else if (params.has("fel")) {
-      status.textContent = fel[params.get("fel")] || "Något gick fel. Försök igen.";
-      status.classList.add("err");
-      status.hidden = false;
+    // Utan JS (eller om fetch saknas) laddas sidan om med svaret i adressen.
+    if (visaSvar(new URLSearchParams(window.location.search)) && window.history.replaceState) {
+      // Städa bort statusen ur URL:en så den inte dyker upp igen vid omladdning.
+      window.history.replaceState(null, "", window.location.pathname + "#recensera");
     }
 
-    // Städa bort statusen ur URL:en så den inte dyker upp igen vid omladdning.
-    if (!status.hidden && window.history.replaceState) {
-      window.history.replaceState(null, "", window.location.pathname + "#recensera");
+    // Med JS skickas formuläret i bakgrunden, så att det man skrivit står kvar
+    // om något går fel. Lyssnaren ovan har då redan fyllt i tidsfältet.
+    if (form && window.fetch && window.FormData) {
+      var knapp = form.querySelector('button[type="submit"]');
+      form.addEventListener("submit", function (e) {
+        e.preventDefault();
+        if (knapp) knapp.disabled = true;
+        fetch(form.action, { method: "POST", body: new FormData(form) })
+          .then(function (res) {
+            var svar = visaSvar(new URL(res.url).searchParams);
+            if (!svar) throw new Error("oväntat svar");
+            if (svar === "ok") form.reset();
+          })
+          .catch(function () {
+            visa("err", fel.skick);
+          })
+          .then(function () {
+            if (knapp) knapp.disabled = false;
+            status.scrollIntoView({ block: "nearest" });
+          });
+      });
     }
   }
 })();

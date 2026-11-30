@@ -3,6 +3,7 @@
   "skip": [
     "^https?://(www\\.)?jockestaxi\\.se",
     "facebook\\.com",
+    "share\\.google",
     "instagram\\.com",
     "og-image\\.png"
   ]

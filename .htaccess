@@ -70,10 +70,15 @@ ErrorDocument 404 /404.html
   Header always set Permissions-Policy "geolocation=(), microphone=(), camera=()"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
   # Content-Security-Policy: bara egna filer får laddas och köras. Inga inline-skript
-  # (JSON-LD är data och påverkas inte). 'unsafe-inline' gäller enbart stilar, för
-  # <style>-blocket i 404.html. Lägger du till en extern tjänst (karta, statistik,
-  # typsnitt) måste dess domän läggas till här, annars blockeras den.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  # (JSON-LD är data och påverkas inte) och inga inline-stilar — lägg stilar i
+  # styles.css, inte i <style> eller style="". Lägger du till en extern tjänst
+  # (karta, statistik, typsnitt) måste dess domän läggas till här, annars blockeras den.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  # Logo-SVG:erna har ett eget <style>-block med inbäddat typsnitt — de behåller
+  # därför 'unsafe-inline' för stilar (gäller bara själva SVG-filerna).
+  <FilesMatch "\.svg$">
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  </FilesMatch>
 </IfModule>
 
 # ---- Teckenkodning -----------------------------------------------------------
