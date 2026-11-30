@@ -114,9 +114,6 @@ kontrollera alltid ändrade headers mot livesajten efter deploy (`curl -sI`).
 
 Konfigurationen ligger i `.ddev/config.yaml`. `.ddev/` exkluderas vid deploy.
 
-Den äldre Lando-miljön (`.lando.yml`, `lando start` → http://jockestaxi.lndo.site)
-finns kvar och fungerar på samma sätt, men där skickas inga mejl alls.
-
 ---
 
 ## Tester
