@@ -40,6 +40,8 @@
    på knappar och länkar får vara kvar — de är ingen rörelse. */
 @media (prefers-reduced-motion: no-preference) {
   html { scroll-behavior: smooth; }
+  /* Mjuk övertoning när man går mellan sajtens sidor (där webbläsaren stöder det). */
+  @view-transition { navigation: auto; }
 }
 @media (prefers-reduced-motion: reduce) {
   .btn { transition-property: background-color, border-color, color; }
@@ -184,20 +186,33 @@ img, svg { max-width: 100%; display: block; }
 }
 /* Loggan (.brand) stylas i components/logo/logo.css */
 
-/* Mobil: menyn är en utfällbar panel under headern. */
+/* Mobil: menyn är en utfällbar panel under headern. Den är en popover
+   (<nav popover>), så reglerna nedan nollställer också webbläsarens
+   standardutseende för popovers (centrerad ruta med ram). */
+.site-header { anchor-name: --site-header; }
 .nav {
   display: none;
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
+  position: fixed;
+  inset: auto 0;
+  top: 65px;                              /* headerns höjd, för äldre webbläsare */
+  top: anchor(--site-header bottom);      /* exakt under headern där det stöds */
+  width: auto;
+  height: auto;
+  max-height: calc(100dvh - 65px);
+  margin: 0;
+  overflow-y: auto;
   flex-direction: column;
   background: var(--ground);
+  color: inherit;
+  border: 0;
   border-bottom: 1px solid var(--line);
   box-shadow: var(--shadow);
   padding: 6px 20px 14px;
 }
+/* Två separata regler: en webbläsare som inte kan :popover-open kastar hela
+   regeln, och då ska reservlösningen (.is-open från main.js) ändå gälla. */
 .nav.is-open { display: flex; }
+.nav:popover-open { display: flex; }
 .nav a {
   text-decoration: none;
   font-weight: 600;
@@ -253,6 +268,10 @@ img, svg { max-width: 100%; display: block; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-box span:nth-child(1) { transform: translateY(6.25px) rotate(45deg); }
 .nav-toggle[aria-expanded="true"] .nav-toggle-box span:nth-child(2) { opacity: 0; }
 .nav-toggle[aria-expanded="true"] .nav-toggle-box span:nth-child(3) { transform: translateY(-6.25px) rotate(-45deg); }
+/* Samma kryss när menyn är öppen som popover (fungerar utan JS). */
+.site-header:has(.nav:popover-open) .nav-toggle-box span:nth-child(1) { transform: translateY(6.25px) rotate(45deg); }
+.site-header:has(.nav:popover-open) .nav-toggle-box span:nth-child(2) { opacity: 0; }
+.site-header:has(.nav:popover-open) .nav-toggle-box span:nth-child(3) { transform: translateY(-6.25px) rotate(-45deg); }
 
 /* ---------- Hero ---------- */
 .hero {
@@ -689,6 +708,19 @@ img, svg { max-width: 100%; display: block; }
   line-height: 1.6;
 }
 .faq-answer p { margin: 0; }
+/* Svaret fälls ut/in mjukt där webbläsaren kan animera till höjden "auto".
+   Övriga webbläsare öppnar direkt, precis som förut. */
+@supports (interpolate-size: allow-keywords) {
+  @media (prefers-reduced-motion: no-preference) {
+    .faq-list { interpolate-size: allow-keywords; }
+    .faq-item::details-content {
+      block-size: 0;
+      overflow: clip;
+      transition: block-size 0.25s ease, content-visibility 0.25s allow-discrete;
+    }
+    .faq-item[open]::details-content { block-size: auto; }
+  }
+}
 .faq-answer a { color: var(--sea); font-weight: 600; }
 /* Egen FAQ-sida (/faq/): ingen övre kantlinje mot headern, luftigare topp */
 .faq-page { border-top: 0; padding-block: 48px 72px; }
@@ -759,6 +791,8 @@ img, svg { max-width: 100%; display: block; }
   .nav {
     display: flex;
     position: static;
+    max-height: none;
+    overflow: visible;
     flex-direction: row;
     gap: 14px;
     background: none;

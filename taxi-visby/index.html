@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="text-scale" content="scale" />
 <title>Taxi Visby – flygplatsen, färjan &amp; stan | Jockes Taxi</title>
 <meta name="description" content="Taxi i Visby dygnet runt, året om. Vi kör till och från Visby flygplats, färjeläget och hela Gotland. Fast pris innan resan. Ring 0722-10 80 50." />
 <meta name="author" content="Jockes Taxi" />
@@ -39,7 +40,7 @@
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="stylesheet" href="/styles.css?v=20261130d" />
+<link rel="stylesheet" href="/styles.css?v=20261130e" />
 <link rel="stylesheet" href="/components/logo/logo.css?v=20260916" />
 
 <!-- Strukturerad data: tjänsten på orten (samma företag som startsidan via @id), brödsmulor och frågor -->
@@ -137,11 +138,11 @@
       </picture>
     </a>
 
-    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="huvudmeny" aria-label="Öppna meny">
+    <button class="nav-toggle" type="button" popovertarget="huvudmeny" aria-controls="huvudmeny" aria-label="Meny">
       <span class="nav-toggle-box" aria-hidden="true"><span></span><span></span><span></span></span>
     </button>
 
-    <nav class="nav" id="huvudmeny" aria-label="Huvudmeny">
+    <nav class="nav" id="huvudmeny" popover aria-label="Huvudmeny">
       <a href="/#omraden">Vart vi kör</a>
       <a href="/#omdomen">Omdömen</a>
       <a href="/faq/">Vanliga frågor</a>
@@ -318,6 +319,6 @@
   </div>
 </footer>
 
-<script src="/main.js?v=20261130d" defer></script>
+<script src="/main.js?v=20261130e" defer></script>
 </body>
 </html>

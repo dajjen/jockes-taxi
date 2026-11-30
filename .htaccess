@@ -82,12 +82,23 @@ ErrorDocument 404 /404.html
   <FilesMatch "\.(html|php|css|js)$">
     Header always set Cross-Origin-Resource-Policy "same-origin"
   </FilesMatch>
+  # Snabbare sidbyten: webbläsaren får hämta sajtens egna sidor i förväg när
+  # besökaren håller pekaren över en länk (Chrome/Edge; övriga ignorerar headern).
+  # Reglerna ligger i en egen fil eftersom CSP:n inte tillåter inline-skript.
+  <FilesMatch "\.html$">
+    Header always set Speculation-Rules "\"/speculationrules.json\""
+  </FilesMatch>
   # Logo-SVG:erna har ett eget <style>-block med inbäddat typsnitt — de behåller
   # därför 'unsafe-inline' för stilar (gäller bara själva SVG-filerna).
   <FilesMatch "\.svg$">
     Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; require-trusted-types-for 'script'"
   </FilesMatch>
 </IfModule>
+
+# Speculation rules måste serveras med just den här MIME-typen.
+<Files "speculationrules.json">
+  ForceType application/speculationrules+json
+</Files>
 
 # ---- Teckenkodning -----------------------------------------------------------
 AddDefaultCharset UTF-8

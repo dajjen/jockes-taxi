@@ -8,31 +8,43 @@
     yr.textContent = String(new Date().getFullYear());
   }
 
-  // Engelska sidan (/en/) har lang="en" — då ska även knapptexterna vara på engelska.
-  var en = document.documentElement.lang === "en";
-
-  // Mobilmeny: hamburgar-knappen fäller ut/in navigeringen.
+  // Mobilmeny. Menyn är en popover (popover + popovertarget i HTML:en), så
+  // webbläsaren sköter själv öppna/stäng, Escape, klick utanför och aria-expanded
+  // — även utan JS. Här finns bara det som inte går att uttrycka i HTML.
   var toggle = document.querySelector(".nav-toggle");
   var nav = document.getElementById("huvudmeny");
   if (toggle && nav) {
-    var setOpen = function (open) {
-      nav.classList.toggle("is-open", open);
-      toggle.setAttribute("aria-expanded", String(open));
-      toggle.setAttribute("aria-label", open ? (en ? "Close menu" : "Stäng meny") : (en ? "Open menu" : "Öppna meny"));
-    };
-    toggle.addEventListener("click", function () {
-      setOpen(!nav.classList.contains("is-open"));
-    });
-    // Stäng när man valt en länk eller trycker Escape.
-    nav.addEventListener("click", function (e) {
-      if (e.target.closest("a")) setOpen(false);
-    });
-    document.addEventListener("keydown", function (e) {
-      if (e.key === "Escape" && nav.classList.contains("is-open")) {
-        setOpen(false);
-        toggle.focus();
-      }
-    });
+    if (typeof nav.showPopover === "function") {
+      var stang = function () {
+        if (nav.matches(":popover-open")) nav.hidePopover();
+      };
+      // Länkar till ankare på samma sida laddar inte om sidan — stäng menyn själv.
+      nav.addEventListener("click", function (e) {
+        if (e.target.closest("a")) stang();
+      });
+      // På desktop ligger menyn fast i headern; stäng om fönstret breddas dit.
+      var desktop = window.matchMedia("(min-width: 53.75em)");
+      if (desktop.addEventListener) desktop.addEventListener("change", stang);
+    } else {
+      // Äldre webbläsare utan popover: fäll ut/in med en klass i stället.
+      var setOpen = function (open) {
+        nav.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+      };
+      setOpen(false);
+      toggle.addEventListener("click", function () {
+        setOpen(!nav.classList.contains("is-open"));
+      });
+      nav.addEventListener("click", function (e) {
+        if (e.target.closest("a")) setOpen(false);
+      });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && nav.classList.contains("is-open")) {
+          setOpen(false);
+          toggle.focus();
+        }
+      });
+    }
   }
 
   // Tidsfälla mot spam: skicka med hur länge sidan varit öppen (ms). Botar postar
