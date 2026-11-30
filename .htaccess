@@ -86,7 +86,9 @@ ErrorDocument 404 /404.html
   # besökaren håller pekaren över en länk (Chrome/Edge; övriga ignorerar headern).
   # Reglerna ligger i en egen fil eftersom CSP:n inte tillåter inline-skript.
   <FilesMatch "\.html$">
-    Header always set Speculation-Rules "\"/speculationrules.json\""
+    # Enkla citattecken ytterst: värdet ska skickas MED sina dubbla citattecken,
+    # och Oderlands server (LiteSpeed) tolkar inte \" som Apache gör.
+    Header always set Speculation-Rules '"/speculationrules.json"'
   </FilesMatch>
   # Logo-SVG:erna har ett eget <style>-block med inbäddat typsnitt — de behåller
   # därför 'unsafe-inline' för stilar (gäller bara själva SVG-filerna).
