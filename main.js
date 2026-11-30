@@ -35,6 +35,20 @@
     });
   }
 
+  // Tidsfälla mot spam: skicka med hur länge sidan varit öppen (ms). Botar postar
+  // formuläret direkt; send-review.php kastar inskick som kommer inom 3 sekunder.
+  var form = document.querySelector("form.review-form");
+  if (form) {
+    var start = Date.now();
+    var tid = document.createElement("input");
+    tid.type = "hidden";
+    tid.name = "tid";
+    form.appendChild(tid);
+    form.addEventListener("submit", function () {
+      tid.value = String(Date.now() - start);
+    });
+  }
+
   // Visa kvitto/felmeddelande efter att recensionsformuläret skickats.
   // send-review.php skickar tillbaka besökaren med ?tack=1 eller ?fel=<orsak>.
   var status = document.getElementById("form-status");
@@ -44,6 +58,7 @@
       validering: "Fyll i namn, betyg och recensionstext (högst 1 500 tecken) så skickar vi den.",
       epost: "E-postadressen ser inte giltig ut — kontrollera den eller lämna fältet tomt.",
       skick: "Något gick fel när recensionen skulle skickas. Försök gärna igen om en stund.",
+      kort: "Skriv gärna lite mer om resan — minst 15 tecken.",
       mangd: "Vi har fått många recensioner på kort tid. Försök gärna igen lite senare.",
       metod: "Något gick fel. Försök igen."
     };

@@ -13,6 +13,11 @@ const REVIEW_MAX_ORT       = 80;
 const REVIEW_MAX_EPOST     = 120;
 const REVIEW_MAX_RECENSION = 1500;
 
+/** Kortaste recension som tas emot — stoppar "Hey", "Hello" och liknande skräpinskick. */
+const REVIEW_MIN_RECENSION = 15;
+/** Kortaste tid (ms) mellan sidladdning och inskick. En människa hinner inte fylla i fortare. */
+const REVIEW_MIN_TID_MS = 3000;
+
 /** Läser ett formulärfält som text. Fält skickade som array (namn[]=x) blir tomma. */
 function review_falt(array $post, string $namn): string
 {
@@ -37,8 +42,8 @@ function review_langd(string $s): int
  * @param string $to    Mottagaradress.
  * @param string $from  Avsändaradress (måste vara egen domän).
  * @return array Ett av:
- *   ['spam' => true]                          — honungsfällan utlöst
- *   ['error' => 'validering'|'epost']         — ogiltig eller för lång indata
+ *   ['spam' => true]                          — honungsfälla, för snabbt inskick eller liknande domän
+ *   ['error' => 'validering'|'epost'|'kort']  — ogiltig, för lång eller för kort indata
  *   ['mail' => ['to','subject','body','headers']] — redo att skickas
  */
 function review_process(array $post, string $to, string $from): array
@@ -66,6 +71,24 @@ function review_process(array $post, string $to, string $from): array
         return ['error' => 'epost'];
     }
 
+    // Avsändare på en domän som härmar vår egen (t.ex. search-jockestaxi.se) är
+    // domänförsäljare och bluffmejl — aldrig kunder. Den egna domänen släpps igenom.
+    $doman = strtolower((string)substr((string)strrchr($epost, '@'), 1));
+    if (str_contains($doman, 'jockestaxi') && $doman !== 'jockestaxi.se') {
+        return ['spam' => true];
+    }
+
+    // Tidsfälla: main.js skickar med hur länge sidan varit öppen. Botar postar direkt.
+    $tid       = review_falt($post, 'tid');
+    $tidGiltig = $tid !== '' && ctype_digit($tid);
+    if ($tidGiltig && (int)$tid < REVIEW_MIN_TID_MS) {
+        return ['spam' => true];
+    }
+
+    if (review_langd($recension) < REVIEW_MIN_RECENSION) {
+        return ['error' => 'kort'];
+    }
+
     $stjarnor = str_repeat('★', $betyg) . str_repeat('☆', 5 - $betyg);
 
     $rader   = [];
@@ -82,7 +105,10 @@ function review_process(array $post, string $to, string $from): array
     $body = implode("\n", $rader) . "\n";
 
     // Ämnesrad: rensa radbrytningar (skydd mot header-injektion) + MIME-koda för åäö.
-    $amne = str_replace(["\r", "\n"], ' ', "Ny recension ($betyg/5) från $namn");
+    // Saknas tidsfältet har formuläret skickats utan JavaScript. Det kan vara en riktig
+    // besökare, så mejlet skickas — men märks, så att det går att sortera i inkorgen.
+    $markning = $tidGiltig ? '' : '[Möjlig spam] ';
+    $amne = str_replace(["\r", "\n"], ' ', $markning . "Ny recension ($betyg/5) från $namn");
     if (function_exists('mb_encode_mimeheader')) {
         $amne = mb_encode_mimeheader($amne, 'UTF-8', 'B');
     }

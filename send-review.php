@@ -37,7 +37,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
 
 $r = review_process($_POST, $TO, $FROM);
 
-if (isset($r['spam']))  { tillbaka('tack=1'); }        // honeypot: låtsas OK
+if (isset($r['spam']))  { tillbaka('tack=1'); }        // spam: låtsas OK, skicka inget
 if (isset($r['error'])) { tillbaka('fel=' . $r['error']); }
 
 // Räknas först här, så att felifyllda formulär inte förbrukar några försök.

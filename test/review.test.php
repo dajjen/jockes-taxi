@@ -21,7 +21,8 @@ $giltig = [
     'ort' => 'Visby',
     'epost' => 'anna@example.com',
     'betyg' => '5',
-    'recension' => 'Toppenresa!',
+    'recension' => 'Toppenresa med Jocke!',
+    'tid' => '45000',
 ];
 
 // Honungsfälla
@@ -29,7 +30,7 @@ $r = review_process($giltig + ['webbplats' => 'spam'], $TO, $FROM);
 check('honeypot ifylld → spam', isset($r['spam']));
 
 // Saknat namn
-$r = review_process(['namn' => '', 'betyg' => '5', 'recension' => 'Bra'], $TO, $FROM);
+$r = review_process(['namn' => '', 'betyg' => '5', 'recension' => 'Bra resa med Jocke'], $TO, $FROM);
 check('saknat namn → fel validering', ($r['error'] ?? null) === 'validering');
 
 // Saknad recension
@@ -37,11 +38,11 @@ $r = review_process(['namn' => 'Anna', 'betyg' => '5', 'recension' => ''], $TO, 
 check('saknad recension → fel validering', ($r['error'] ?? null) === 'validering');
 
 // Ogiltigt betyg
-$r = review_process(['namn' => 'Anna', 'betyg' => '9', 'recension' => 'Bra'], $TO, $FROM);
+$r = review_process(['namn' => 'Anna', 'betyg' => '9', 'recension' => 'Bra resa med Jocke'], $TO, $FROM);
 check('betyg utanför 1–5 → fel validering', ($r['error'] ?? null) === 'validering');
 
 // Ogiltig e-post
-$r = review_process(['namn' => 'Anna', 'betyg' => '4', 'recension' => 'Bra', 'epost' => 'inte-epost'], $TO, $FROM);
+$r = review_process(['namn' => 'Anna', 'betyg' => '4', 'recension' => 'Bra resa med Jocke', 'epost' => 'inte-epost'], $TO, $FROM);
 check('ogiltig e-post → fel epost', ($r['error'] ?? null) === 'epost');
 
 // Giltig inskickning
@@ -51,19 +52,55 @@ check('giltig inskickning → mail byggs', $m !== null);
 check('mail går till rätt mottagare', $m && $m['to'] === $TO);
 $amneKlartext = $m && function_exists('mb_decode_mimeheader') ? mb_decode_mimeheader($m['subject']) : ($m['subject'] ?? '');
 check('ämnet (avkodat) nämner betyg och namn', str_contains($amneKlartext, '5/5') && str_contains($amneKlartext, 'Anna'));
-check('brödtext innehåller recensionen', $m && str_contains($m['body'], 'Toppenresa!'));
+check('brödtext innehåller recensionen', $m && str_contains($m['body'], 'Toppenresa med Jocke!'));
 check('From-header med egen domän', $m && in_array('From: Jockes Taxi <' . $FROM . '>', $m['headers'], true));
 check('Reply-To sätts när e-post finns', $m && in_array('Reply-To: anna@example.com', $m['headers'], true));
 
 // Ingen Reply-To utan e-post
-$r = review_process(['namn' => 'Per', 'betyg' => '3', 'recension' => 'Ok'], $TO, $FROM);
+$r = review_process(['namn' => 'Per', 'betyg' => '3', 'recension' => 'Helt okej resa.'], $TO, $FROM);
 $m = $r['mail'];
 check('ingen Reply-To utan e-post', !array_filter($m['headers'], fn($h) => str_starts_with($h, 'Reply-To:')));
 
 // Skydd mot header-injektion: radbrytning i namn får inte hamna i ämnesraden
-$r = review_process(['namn' => "Hacker\r\nBcc: ond@evil.com", 'betyg' => '5', 'recension' => 'x'], $TO, $FROM);
+$r = review_process(['namn' => "Hacker\r\nBcc: ond@evil.com", 'betyg' => '5', 'recension' => 'En helt vanlig text'], $TO, $FROM);
 $m = $r['mail'];
-check('ämnesraden saknar radbrytningar', $m && !preg_match('/[\r\n]/', $m['subject']));
+// En lång ämnesrad får vikas (radbrytning + mellanslag = fortsättningsrad), men ingen
+// rad får börja i kolumn 0 — då skulle den tolkas som en ny header.
+check('ämnesraden kan inte starta en ny header', $m
+    && !preg_match('/\r\n(?![ \t])|\r(?!\n)|(?<!\r)\n/', $m['subject'])
+    && !str_contains($m['subject'], 'Bcc:'));
+
+// Skräpinskick: "Hey", "Hello" o.d. från domains@search-jockestaxi.se (nov 2026)
+$r = review_process(['namn' => 'Vern Forshee', 'betyg' => '4', 'recension' => 'Hey', 'tid' => '45000'], $TO, $FROM);
+check('för kort recension ("Hey") → fel kort', ($r['error'] ?? null) === 'kort');
+
+$r = review_process(['namn' => 'Anna', 'betyg' => '5', 'recension' => 'Bästa taxin på ön', 'tid' => '45000'], $TO, $FROM);
+check('kort men riktig recension (17 tecken) godkänns', isset($r['mail']));
+
+$r = review_process(array_merge($giltig, ['epost' => 'domains@search-jockestaxi.se']), $TO, $FROM);
+check('avsändare på liknande domän (search-jockestaxi.se) → spam', isset($r['spam']));
+
+$r = review_process(array_merge($giltig, ['epost' => 'x@JockesTaxi-domains.com']), $TO, $FROM);
+check('liknande domän oavsett skiftläge → spam', isset($r['spam']));
+
+$r = review_process(array_merge($giltig, ['epost' => 'info@jockestaxi.se']), $TO, $FROM);
+check('den egna domänen jockestaxi.se är inte spam', isset($r['mail']));
+
+$r = review_process(array_merge($giltig, ['tid' => '800']), $TO, $FROM);
+check('inskickat under 3 s efter sidladdning → spam', isset($r['spam']));
+
+$r = review_process(array_merge($giltig, ['tid' => '3500']), $TO, $FROM);
+check('inskickat efter 3,5 s godkänns utan märkning',
+    isset($r['mail']) && !str_contains(mb_decode_mimeheader($r['mail']['subject']), 'spam'));
+
+$utanTid = $giltig; unset($utanTid['tid']);
+$r = review_process($utanTid, $TO, $FROM);
+check('utan tidsfält (ingen JS) skickas mejlet men märks [Möjlig spam]',
+    isset($r['mail']) && str_starts_with(mb_decode_mimeheader($r['mail']['subject']), '[Möjlig spam]'));
+
+$r = review_process(array_merge($giltig, ['tid' => 'abc']), $TO, $FROM);
+check('ogiltigt tidsfält märks [Möjlig spam]',
+    isset($r['mail']) && str_starts_with(mb_decode_mimeheader($r['mail']['subject']), '[Möjlig spam]'));
 
 // Längdgränser på servern (webbläsarens maxlength går att kringgå)
 $r = review_process(['namn' => 'Anna', 'betyg' => '5', 'recension' => str_repeat('å', 1501)], $TO, $FROM);
@@ -75,16 +112,16 @@ check('recension på exakt 1500 tecken (åäö) godkänns', isset($r['mail']));
 $r = review_process(['namn' => 'Anna', 'betyg' => '5', 'recension' => str_repeat("a\r\n", 750)], $TO, $FROM);
 check('radbrytningar (CRLF) räknas som ett tecken', isset($r['mail']));
 
-$r = review_process(['namn' => str_repeat('a', 81), 'betyg' => '5', 'recension' => 'Bra'], $TO, $FROM);
+$r = review_process(['namn' => str_repeat('a', 81), 'betyg' => '5', 'recension' => 'Bra resa med Jocke'], $TO, $FROM);
 check('för långt namn → fel validering', ($r['error'] ?? null) === 'validering');
 
-$r = review_process(['namn' => 'Anna', 'ort' => str_repeat('a', 81), 'betyg' => '5', 'recension' => 'Bra'], $TO, $FROM);
+$r = review_process(['namn' => 'Anna', 'ort' => str_repeat('a', 81), 'betyg' => '5', 'recension' => 'Bra resa med Jocke'], $TO, $FROM);
 check('för lång ort → fel validering', ($r['error'] ?? null) === 'validering');
 
-$r = review_process(['namn' => 'Anna', 'betyg' => '5', 'recension' => 'Bra', 'epost' => str_repeat('a', 60) . '@' . str_repeat('b', 60) . '.se'], $TO, $FROM);
+$r = review_process(['namn' => 'Anna', 'betyg' => '5', 'recension' => 'Bra resa med Jocke', 'epost' => str_repeat('a', 60) . '@' . str_repeat('b', 60) . '.se'], $TO, $FROM);
 check('för lång e-post → fel epost', ($r['error'] ?? null) === 'epost');
 
-$r = review_process(['namn' => ['x'], 'betyg' => '5', 'recension' => 'Bra'], $TO, $FROM);
+$r = review_process(['namn' => ['x'], 'betyg' => '5', 'recension' => 'Bra resa med Jocke'], $TO, $FROM);
 check('fält skickat som array → fel validering', ($r['error'] ?? null) === 'validering');
 
 // Spärr mot massutskick
