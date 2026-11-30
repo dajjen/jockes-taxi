@@ -29,6 +29,7 @@ rsync -avz \
   --exclude='.claude' \
   --exclude='skills-lock.json' \
   --exclude='.lando.yml' \
+  --exclude='.ddev' \
   --exclude='docs' \
   --exclude='_*' \
   --exclude='components/logo/logo.html' \

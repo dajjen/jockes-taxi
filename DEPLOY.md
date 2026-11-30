@@ -94,20 +94,28 @@ git push           # → tester + deploy körs automatiskt
 
 Följ körningen under fliken **Actions** i GitHub-repot.
 
-### Köra sajten lokalt med Lando
+### Köra sajten lokalt med DDEV
 
-Apache + PHP i container, så att `.htaccess` (redirects, 404-sida, headers) och
-recensionsformuläret beter sig som på Oderland:
+Apache + PHP 8.2 i container, så att `.htaccess` (redirects, 404-sida, headers) och
+recensionsformuläret fungerar lokalt:
 
 ```bash
-lando start        # första gången hämtas PHP-imagen
-# → http://jockestaxi.lndo.site
-lando stop
+ddev start         # → https://jockestaxi.ddev.site
+ddev launch        # öppnar sajten i webbläsaren
+ddev mailpit       # visar mejl som formuläret skickat (de lämnar aldrig datorn)
+ddev stop
 ```
 
-`sendmail_path` är `/bin/true` i containern, så formuläret svarar `tack=1`
-utan att något mejl skickas. Validering och honeypot går att testa fullt ut.
-`.lando.yml` exkluderas vid deploy.
+Formuläret svarar `tack=1` och mejlet fångas av Mailpit i stället för att skickas
+på riktigt. Validering, honeypot och spärr går att testa fullt ut.
+
+Obs: Oderland kör LiteSpeed, inte Apache. `.htaccess` tolkas nästan likadant, men
+kontrollera alltid ändrade headers mot livesajten efter deploy (`curl -sI`).
+
+Konfigurationen ligger i `.ddev/config.yaml`. `.ddev/` exkluderas vid deploy.
+
+Den äldre Lando-miljön (`.lando.yml`, `lando start` → http://jockestaxi.lndo.site)
+finns kvar och fungerar på samma sätt, men där skickas inga mejl alls.
 
 ---
 
