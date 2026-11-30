@@ -39,7 +39,7 @@
 <link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
 <link rel="manifest" href="/site.webmanifest" />
-<link rel="stylesheet" href="/styles.css?v=20261130c" />
+<link rel="stylesheet" href="/styles.css?v=20261130d" />
 <link rel="stylesheet" href="/components/logo/logo.css?v=20260916" />
 
 <!-- Strukturerad data för lokal SEO (Google lokala resultat) -->
@@ -290,7 +290,7 @@
           </div>
           <div class="field">
             <label for="f-ort">Ort</label>
-            <input type="text" id="f-ort" name="ort" maxlength="80" placeholder="T.ex. Visby" />
+            <input type="text" id="f-ort" name="ort" maxlength="80" autocomplete="address-level2" placeholder="T.ex. Visby" />
           </div>
           <div class="field">
             <label for="f-epost">E-post <span class="opt">(valfritt)</span></label>
@@ -307,7 +307,7 @@
             </select>
           </div>
           <div class="field field-full">
-            <label for="f-recension">Din recension <span class="req" aria-hidden="true">*</span></label>
+            <label for="f-recension">Din recension <span class="req" aria-hidden="true">*</span> <span class="opt">(minst 15 tecken)</span></label>
             <textarea id="f-recension" name="recension" required rows="5" minlength="15" maxlength="1500"
               placeholder="Hur var resan med Jocke?"></textarea>
           </div>
@@ -392,6 +392,6 @@
   </div>
 </footer>
 
-<script src="/main.js?v=20261130c" defer></script>
+<script src="/main.js?v=20261130d" defer></script>
 </body>
 </html>

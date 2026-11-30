@@ -73,11 +73,19 @@ ErrorDocument 404 /404.html
   # (JSON-LD är data och påverkas inte) och inga inline-stilar — lägg stilar i
   # styles.css, inte i <style> eller style="". Lägger du till en extern tjänst
   # (karta, statistik, typsnitt) måste dess domän läggas till här, annars blockeras den.
-  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; require-trusted-types-for 'script'"
+  # require-trusted-types-for: skript får inte skriva rå HTML till sidan (innerHTML m.m.).
+  # main.js använder bara textContent — behåll det så, annars blockeras skriptet.
+  # Isolera sajten från andra fönster och låt bara egna sidor läsa in HTML/CSS/JS.
+  # Bilder undantas medvetet så att länkförhandsvisningar (og-image) fungerar.
+  Header always set Cross-Origin-Opener-Policy "same-origin-allow-popups"
+  <FilesMatch "\.(html|php|css|js)$">
+    Header always set Cross-Origin-Resource-Policy "same-origin"
+  </FilesMatch>
   # Logo-SVG:erna har ett eget <style>-block med inbäddat typsnitt — de behåller
   # därför 'unsafe-inline' för stilar (gäller bara själva SVG-filerna).
   <FilesMatch "\.svg$">
-    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'"
+    Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'; require-trusted-types-for 'script'"
   </FilesMatch>
 </IfModule>
 
