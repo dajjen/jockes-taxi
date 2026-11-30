@@ -27,6 +27,7 @@ rsync -avz \
   --exclude='*.md' \
   --exclude='deploy.sh' \
   --exclude='.claude' \
+  --exclude='skills-lock.json' \
   --exclude='.lando.yml' \
   --exclude='docs' \
   --exclude='_*' \
